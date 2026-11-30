@@ -1,0 +1,40 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GO PAY | الراكب</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:22px;background:#f3f6fb;color:#14233b;font-family:Arial,Tahoma,sans-serif}
+main{max-width:500px;margin:28px auto;background:white;padding:26px;border-radius:22px;box-shadow:0 12px 35px #10204018}
+.brand{color:#1675d1;font-weight:800;letter-spacing:2px}h1{font-size:29px;margin:10px 0}
+p{color:#68758a;line-height:1.8}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+button{border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:bold;cursor:pointer}
+.pick{background:#edf5ff;color:#145eae}.pick.active{background:#1266c5;color:white}
+input{width:100%;padding:14px;border:1px solid #ccd5e2;border-radius:12px;font-size:18px}
+#write{width:100%;margin-top:18px;background:#1266c5;color:white}
+.notice{padding:14px;border-radius:12px;background:#f1f4f8;margin-top:18px;line-height:1.7}
+small{color:#6b7789;line-height:1.7;display:block;margin-top:16px}
+</style></head><body><main>
+<div class="brand">GO PAY</div><h1>حدد مبلغ الرحلة</h1>
+<p>اختر مبلغًا تجريبيًا ثم قرّب كارت NTAG215 من ظهر الهاتف لكتابة القيمة عليه.</p>
+<div class="grid">
+<button class="pick active" data-v="10">10 جنيه</button>
+<button class="pick" data-v="15">15 جنيه</button>
+<button class="pick" data-v="20">20 جنيه</button>
+</div>
+<label>أو اكتب مبلغًا صحيحًا</label><input id="custom" type="number" min="1" max="999999" step="1" placeholder="مثال: 25">
+<button id="write">اكتب المبلغ على الكارت</button>
+<div id="status" class="notice">جاهز لاختيار المبلغ.</div>
+<small>يحتاج Web NFC إلى هاتف Android ومتصفح متوافق (عادة Chrome) وصفحة HTTPS. هذه القيمة نص قابل للتعديل وليست رصيدًا أو دفعًا حقيقيًا.</small>
+</main><script>
+let selected=10;
+document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{
+ selected=Number(b.dataset.v);document.querySelectorAll('.pick').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('custom').value='';
+});
+document.getElementById('custom').oninput=()=>document.querySelectorAll('.pick').forEach(x=>x.classList.remove('active'));
+document.getElementById('write').onclick=async()=>{
+ const v=document.getElementById('custom').value.trim(), amount=v?Number(v):selected, out=document.getElementById('status');
+ if(!Number.isInteger(amount)||amount<1||amount>999999){out.textContent='أدخل مبلغًا صحيحًا.';return;}
+ if(!('NDEFReader'in window)){out.textContent='هذا المتصفح لا يدعم Web NFC. استخدم Chrome على هاتف Android متوافق ومن خلال HTTPS.';return;}
+ try{await new NDEFReader().write({records:[{recordType:'text',data:'GOPAY:'+amount}]});out.textContent='تمت كتابة '+amount+' جنيه كبيانات تجريبية. سلّم الكارت للسائق.';}
+ catch(e){out.textContent='لم تتم الكتابة: '+e.message;}
+};
+</script></body></html>
